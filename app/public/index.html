@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Case Registry (demo)</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <h1>Case Registry</h1>
+      <p>Demo application for test automation. All data is synthetic.</p>
+    </header>
+
+    <main>
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">New case</h2>
+        <form id="case-form" aria-labelledby="form-title" novalidate>
+          <div class="field">
+            <label for="recordNumber">Record number</label>
+            <input id="recordNumber" name="recordNumber" type="text" autocomplete="off" aria-describedby="recordNumber-error" />
+            <p class="field-error" id="recordNumber-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="facility">Facility</label>
+            <input id="facility" name="facility" type="text" autocomplete="off" aria-describedby="facility-error" />
+            <p class="field-error" id="facility-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="mechanism">Mechanism of injury</label>
+            <select id="mechanism" name="mechanism" aria-describedby="mechanism-error">
+              <option value="">Select…</option>
+              <option>Fall</option>
+              <option>Motor vehicle collision</option>
+              <option>Penetrating injury</option>
+              <option>Burn</option>
+              <option>Other</option>
+            </select>
+            <p class="field-error" id="mechanism-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="arrivalDate">Arrival date</label>
+            <input id="arrivalDate" name="arrivalDate" type="date" aria-describedby="arrivalDate-error" />
+            <p class="field-error" id="arrivalDate-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="age">Age</label>
+            <input id="age" name="age" type="number" inputmode="numeric" aria-describedby="age-error" />
+            <p class="field-error" id="age-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="severityScore">Severity score</label>
+            <input id="severityScore" name="severityScore" type="number" inputmode="numeric" aria-describedby="severityScore-error" />
+            <p class="field-error" id="severityScore-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="status">Status</label>
+            <select id="status" name="status" aria-describedby="status-error" disabled>
+              <option>Open</option>
+              <option>Validated</option>
+              <option>Closed</option>
+            </select>
+            <p class="field-error" id="status-error"></p>
+          </div>
+
+          <div class="actions">
+            <button type="submit" id="save-button">Save case</button>
+            <button type="button" id="cancel-button" class="secondary" hidden>Cancel edit</button>
+          </div>
+        </form>
+        <p id="form-status" role="status"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="list-title">
+        <h2 id="list-title">Cases</h2>
+        <div class="filters">
+          <div class="field">
+            <label for="search">Search cases</label>
+            <input id="search" type="search" placeholder="Record number or facility" />
+          </div>
+          <div class="field">
+            <label for="status-filter">Filter by status</label>
+            <select id="status-filter">
+              <option value="">All</option>
+              <option>Open</option>
+              <option>Validated</option>
+              <option>Closed</option>
+            </select>
+          </div>
+        </div>
+        <p id="result-count" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Registered cases</caption>
+            <thead>
+              <tr>
+                <th scope="col">Record number</th>
+                <th scope="col">Facility</th>
+                <th scope="col">Mechanism</th>
+                <th scope="col">Arrival date</th>
+                <th scope="col">Age</th>
+                <th scope="col">Severity</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="case-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
