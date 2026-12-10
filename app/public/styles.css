@@ -15,7 +15,13 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    Arial,
+    sans-serif;
   color: var(--ink);
   background: var(--page);
   line-height: 1.45;
@@ -92,8 +98,8 @@ select:disabled {
   color: var(--muted);
 }
 
-input[aria-invalid="true"],
-select[aria-invalid="true"] {
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
   border-color: var(--danger);
   box-shadow: 0 0 0 1px var(--danger);
 }

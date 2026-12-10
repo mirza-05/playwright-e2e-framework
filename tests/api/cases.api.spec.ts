@@ -1,8 +1,8 @@
-import { buildCase, isoDate, uniqueRecordNumber } from '../support/case-data';
+import { buildCase, isoDate, recordNumberOfLength, uniqueRecordNumber } from '../support/case-data';
 import { expect, test } from '../support/fixtures';
 
 test.describe('Cases API', () => {
-  test('health endpoint reports ok', async ({ request }) => {
+  test('health endpoint reports ok', { tag: '@smoke' }, async ({ request }) => {
     const response = await request.get('/api/health');
 
     expect(response.status()).toBe(200);
@@ -10,7 +10,7 @@ test.describe('Cases API', () => {
   });
 
   test.describe('creating a case', () => {
-    test('returns 201 with the stored record and a Location header', async ({ casesApi }) => {
+    test('returns 201 with the stored record and a Location header', { tag: '@smoke' }, async ({ casesApi }) => {
       const input = buildCase();
 
       const response = await casesApi.createRaw(input);
@@ -36,19 +36,79 @@ test.describe('Cases API', () => {
     });
 
     const invalidInputs: Array<{ name: string; change: Record<string, unknown>; field: string; message: string }> = [
-      { name: 'a missing record number', change: { recordNumber: '' }, field: 'recordNumber', message: 'Record number is required' },
-      { name: 'a record number with invalid characters', change: { recordNumber: 'TR 1/2' }, field: 'recordNumber', message: 'Record number must be 3 to 20 letters, digits or dashes' },
+      {
+        name: 'a missing record number',
+        change: { recordNumber: '' },
+        field: 'recordNumber',
+        message: 'Record number is required',
+      },
+      {
+        name: 'a record number with invalid characters',
+        change: { recordNumber: 'TR 1/2' },
+        field: 'recordNumber',
+        message: 'Record number must be 3 to 20 letters, digits or dashes',
+      },
       { name: 'a blank facility', change: { facility: '   ' }, field: 'facility', message: 'Facility is required' },
-      { name: 'a facility longer than 80 characters', change: { facility: 'x'.repeat(81) }, field: 'facility', message: 'Facility must be 80 characters or fewer' },
-      { name: 'an unknown mechanism', change: { mechanism: 'Unknown' }, field: 'mechanism', message: 'Select a mechanism of injury' },
-      { name: 'a missing arrival date', change: { arrivalDate: undefined }, field: 'arrivalDate', message: 'Arrival date is required' },
-      { name: 'an impossible arrival date', change: { arrivalDate: '2025-02-30' }, field: 'arrivalDate', message: 'Arrival date must be a valid date' },
-      { name: 'a future arrival date', change: { arrivalDate: isoDate(2) }, field: 'arrivalDate', message: 'Arrival date cannot be in the future' },
-      { name: 'a negative age', change: { age: -1 }, field: 'age', message: 'Age must be a whole number from 0 to 120' },
-      { name: 'a fractional age', change: { age: 4.5 }, field: 'age', message: 'Age must be a whole number from 0 to 120' },
-      { name: 'an age sent as text', change: { age: '42' }, field: 'age', message: 'Age must be a whole number from 0 to 120' },
-      { name: 'a severity score of 0', change: { severityScore: 0 }, field: 'severityScore', message: 'Severity score must be a whole number from 1 to 75' },
-      { name: 'a severity score of 76', change: { severityScore: 76 }, field: 'severityScore', message: 'Severity score must be a whole number from 1 to 75' },
+      {
+        name: 'a facility longer than 80 characters',
+        change: { facility: 'x'.repeat(81) },
+        field: 'facility',
+        message: 'Facility must be 80 characters or fewer',
+      },
+      {
+        name: 'an unknown mechanism',
+        change: { mechanism: 'Unknown' },
+        field: 'mechanism',
+        message: 'Select a mechanism of injury',
+      },
+      {
+        name: 'a missing arrival date',
+        change: { arrivalDate: undefined },
+        field: 'arrivalDate',
+        message: 'Arrival date is required',
+      },
+      {
+        name: 'an impossible arrival date',
+        change: { arrivalDate: '2025-02-30' },
+        field: 'arrivalDate',
+        message: 'Arrival date must be a valid date',
+      },
+      {
+        name: 'a future arrival date',
+        change: { arrivalDate: isoDate(2) },
+        field: 'arrivalDate',
+        message: 'Arrival date cannot be in the future',
+      },
+      {
+        name: 'a negative age',
+        change: { age: -1 },
+        field: 'age',
+        message: 'Age must be a whole number from 0 to 120',
+      },
+      {
+        name: 'a fractional age',
+        change: { age: 4.5 },
+        field: 'age',
+        message: 'Age must be a whole number from 0 to 120',
+      },
+      {
+        name: 'an age sent as text',
+        change: { age: '42' },
+        field: 'age',
+        message: 'Age must be a whole number from 0 to 120',
+      },
+      {
+        name: 'a severity score of 0',
+        change: { severityScore: 0 },
+        field: 'severityScore',
+        message: 'Severity score must be a whole number from 1 to 75',
+      },
+      {
+        name: 'a severity score of 76',
+        change: { severityScore: 76 },
+        field: 'severityScore',
+        message: 'Severity score must be a whole number from 1 to 75',
+      },
     ];
 
     for (const { name, change, field, message } of invalidInputs) {
@@ -60,6 +120,45 @@ test.describe('Cases API', () => {
 
         expect(response.status()).toBe(422);
         expect(await response.json()).toEqual({ message: 'Validation failed', errors: { [field]: message } });
+      });
+    }
+
+    // Values that sit exactly on a limit must be accepted. Testing only the invalid side
+    // of a boundary would miss an off-by-one error in the rule itself.
+    const boundaryInputs: Array<{ name: string; change: () => Record<string, unknown> }> = [
+      { name: 'the lowest severity score, 1', change: () => ({ severityScore: 1 }) },
+      { name: 'the highest severity score, 75', change: () => ({ severityScore: 75 }) },
+      { name: 'an age of 0', change: () => ({ age: 0 }) },
+      { name: 'an age of 120', change: () => ({ age: 120 }) },
+      { name: 'an arrival date of today', change: () => ({ arrivalDate: isoDate(0) }) },
+      { name: 'a facility of exactly 80 characters', change: () => ({ facility: 'x'.repeat(80) }) },
+      { name: 'a record number of exactly 3 characters', change: () => ({ recordNumber: recordNumberOfLength(3) }) },
+      { name: 'a record number of exactly 20 characters', change: () => ({ recordNumber: recordNumberOfLength(20) }) },
+    ];
+
+    for (const { name, change } of boundaryInputs) {
+      test(`accepts ${name}`, async ({ casesApi }) => {
+        const input = { ...buildCase(), ...change() };
+        casesApi.track(String(input.recordNumber));
+
+        const response = await casesApi.createRaw(input);
+
+        expect(response.status(), await response.text()).toBe(201);
+        expect(await response.json()).toMatchObject(input);
+      });
+    }
+
+    for (const length of [2, 21]) {
+      test(`rejects a record number of ${length} characters with 422`, async ({ casesApi }) => {
+        const recordNumber = recordNumberOfLength(length);
+        casesApi.track(recordNumber);
+
+        const response = await casesApi.createRaw(buildCase({ recordNumber }));
+
+        expect(response.status()).toBe(422);
+        expect((await response.json()).errors).toEqual({
+          recordNumber: 'Record number must be 3 to 20 letters, digits or dashes',
+        });
       });
     }
 
@@ -116,6 +215,17 @@ test.describe('Cases API', () => {
       expect(byRecordNumber.items.map((item) => item.id)).toEqual([first.id]);
     });
 
+    test('lists the newest case first', async ({ casesApi }) => {
+      const facility = `Order Clinic ${uniqueRecordNumber('O')}`;
+      const first = await casesApi.create(buildCase({ facility }));
+      const second = await casesApi.create(buildCase({ facility }));
+      const third = await casesApi.create(buildCase({ facility }));
+
+      const { items } = await casesApi.list({ q: facility });
+
+      expect(items.map((item) => item.id)).toEqual([third.id, second.id, first.id]);
+    });
+
     test('status filter returns only cases in that status', async ({ casesApi }) => {
       const facility = `Status Clinic ${uniqueRecordNumber('S')}`;
       const openCase = await casesApi.create(buildCase({ facility }));
@@ -135,6 +245,22 @@ test.describe('Cases API', () => {
       const updated = await casesApi.update(seededCase.id, { severityScore: 50 });
 
       expect(updated).toMatchObject({ ...seededCase, severityScore: 50, updatedAt: updated.updatedAt });
+    });
+
+    test('moves updatedAt forward on every change and never touches createdAt', async ({ casesApi, seededCase }) => {
+      const first = await casesApi.update(seededCase.id, { age: 50 });
+      const second = await casesApi.update(seededCase.id, { age: 51 });
+
+      expect(Date.parse(first.updatedAt)).toBeGreaterThan(Date.parse(seededCase.updatedAt));
+      expect(Date.parse(second.updatedAt)).toBeGreaterThan(Date.parse(first.updatedAt));
+      expect(second.createdAt).toBe(seededCase.createdAt);
+    });
+
+    test('a rejected update leaves the stored case unchanged', async ({ casesApi, seededCase }) => {
+      const response = await casesApi.updateRaw(seededCase.id, { age: 200, facility: 'Should not be saved' });
+
+      expect(response.status()).toBe(422);
+      expect(await casesApi.get(seededCase.id)).toEqual(seededCase);
     });
 
     test('follows the workflow Open, Validated, Closed', async ({ casesApi, seededCase }) => {

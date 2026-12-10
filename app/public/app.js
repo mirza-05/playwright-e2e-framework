@@ -18,13 +18,18 @@
   let latestListRequest = 0;
 
   async function request(method, url, body) {
-    const response = await fetch(url, {
-      method,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    const data = response.status === 204 ? null : await response.json().catch(() => null);
-    return { ok: response.ok, status: response.status, data };
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = response.status === 204 ? null : await response.json().catch(() => null);
+      return { ok: response.ok, status: response.status, data };
+    } catch {
+      // The request never reached the server (offline, connection dropped).
+      return { ok: false, status: 0, data: null };
+    }
   }
 
   function input(field) {
@@ -185,8 +190,13 @@
       return;
     }
 
-    if (result.data && result.data.errors) showErrors(result.data.errors);
-    formStatus.textContent = 'The case was not saved. Fix the highlighted fields.';
+    if (result.data && result.data.errors) {
+      showErrors(result.data.errors);
+      formStatus.textContent = 'The case was not saved. Fix the highlighted fields.';
+    } else {
+      // A server or network problem, not a problem with what the user typed.
+      formStatus.textContent = 'The case could not be saved. Please try again.';
+    }
   });
 
   cancelButton.addEventListener('click', () => {

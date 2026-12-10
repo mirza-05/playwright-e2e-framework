@@ -90,7 +90,9 @@ export class RegistryPage {
   /** Finds the case in the list and opens it in the form for editing. */
   async openForEdit(recordNumber: string): Promise<void> {
     await this.search(recordNumber);
-    await this.rowFor(recordNumber).getByRole('button', { name: `Edit ${recordNumber}` }).click();
+    await this.rowFor(recordNumber)
+      .getByRole('button', { name: `Edit ${recordNumber}` })
+      .click();
     await expect(this.formHeading).toHaveText(`Edit case ${recordNumber}`);
   }
 
@@ -100,15 +102,21 @@ export class RegistryPage {
 
   async requestDelete(recordNumber: string): Promise<void> {
     await this.search(recordNumber);
-    await this.rowFor(recordNumber).getByRole('button', { name: `Delete ${recordNumber}`, exact: true }).click();
+    await this.rowFor(recordNumber)
+      .getByRole('button', { name: `Delete ${recordNumber}`, exact: true })
+      .click();
   }
 
   async confirmDelete(recordNumber: string): Promise<void> {
-    await this.rowFor(recordNumber).getByRole('button', { name: `Confirm delete ${recordNumber}` }).click();
+    await this.rowFor(recordNumber)
+      .getByRole('button', { name: `Confirm delete ${recordNumber}` })
+      .click();
   }
 
   async keepCase(recordNumber: string): Promise<void> {
-    await this.rowFor(recordNumber).getByRole('button', { name: `Keep ${recordNumber}` }).click();
+    await this.rowFor(recordNumber)
+      .getByRole('button', { name: `Keep ${recordNumber}` })
+      .click();
   }
 
   /** The validation message shown under a form field. */

@@ -18,7 +18,13 @@
         <form id="case-form" aria-labelledby="form-title" novalidate>
           <div class="field">
             <label for="recordNumber">Record number</label>
-            <input id="recordNumber" name="recordNumber" type="text" autocomplete="off" aria-describedby="recordNumber-error" />
+            <input
+              id="recordNumber"
+              name="recordNumber"
+              type="text"
+              autocomplete="off"
+              aria-describedby="recordNumber-error"
+            />
             <p class="field-error" id="recordNumber-error"></p>
           </div>
 
@@ -55,7 +61,13 @@
 
           <div class="field">
             <label for="severityScore">Severity score</label>
-            <input id="severityScore" name="severityScore" type="number" inputmode="numeric" aria-describedby="severityScore-error" />
+            <input
+              id="severityScore"
+              name="severityScore"
+              type="number"
+              inputmode="numeric"
+              aria-describedby="severityScore-error"
+            />
             <p class="field-error" id="severityScore-error"></p>
           </div>
 
@@ -97,7 +109,9 @@
         <p id="result-count" aria-live="polite"></p>
         <div class="table-wrap">
           <table>
-            <caption class="sr-only">Registered cases</caption>
+            <caption class="sr-only">
+              Registered cases
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Record number</th>

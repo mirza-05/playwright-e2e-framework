@@ -28,6 +28,18 @@ test.describe('Finding cases', () => {
     await expect(registryPage.rowFor(openCase.recordNumber)).toHaveCount(0);
   });
 
+  test('the newest case is listed first', async ({ registryPage, casesApi }) => {
+    const facility = `Order Clinic ${uniqueRecordNumber('O')}`;
+    const older = await casesApi.create(buildCase({ facility }));
+    const newer = await casesApi.create(buildCase({ facility }));
+
+    await registryPage.search(facility);
+
+    await expect(registryPage.caseRows).toHaveCount(2);
+    await expect(registryPage.caseRows.nth(0).getByRole('rowheader')).toHaveText(newer.recordNumber);
+    await expect(registryPage.caseRows.nth(1).getByRole('rowheader')).toHaveText(older.recordNumber);
+  });
+
   test('a search with no matches says so', async ({ registryPage }) => {
     await registryPage.search(uniqueRecordNumber('NONE'));
 
@@ -47,7 +59,7 @@ test.describe('Finding cases', () => {
 });
 
 test.describe('Changing a case', () => {
-  test('an open case can be validated', async ({ registryPage, seededCase }) => {
+  test('an open case can be validated', { tag: '@smoke' }, async ({ registryPage, seededCase }) => {
     await registryPage.openForEdit(seededCase.recordNumber);
     await expect(registryPage.recordNumber).not.toBeEditable();
 

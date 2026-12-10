@@ -31,7 +31,10 @@ let sequence = 0;
 export function uniqueRecordNumber(prefix = 'TR'): string {
   sequence += 1;
   const stamp = Date.now().toString(36).toUpperCase();
-  const random = Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, '0');
+  const random = Math.floor(Math.random() * 1296)
+    .toString(36)
+    .toUpperCase()
+    .padStart(2, '0');
   return `${prefix}-${stamp}${random}${sequence}`;
 }
 
@@ -53,4 +56,14 @@ export function buildCase(overrides: Partial<CaseInput> = {}): CaseInput {
     severityScore: 9,
     ...overrides,
   };
+}
+
+/** A random record number of exactly the given length, for boundary tests. */
+export function recordNumberOfLength(length: number): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let value = '';
+  for (let index = 0; index < length; index += 1) {
+    value += alphabet[Math.floor(Math.random() * alphabet.length)];
+  }
+  return value;
 }

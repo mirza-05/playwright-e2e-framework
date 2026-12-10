@@ -29,9 +29,30 @@ const MIME_TYPES = {
 };
 
 const SEED_CASES = [
-  { recordNumber: 'TR-1001', facility: 'Lakeside General Hospital', mechanism: 'Fall', arrivalDate: '2026-01-12', age: 67, severityScore: 9 },
-  { recordNumber: 'TR-1002', facility: 'Northfield Medical Center', mechanism: 'Motor vehicle collision', arrivalDate: '2026-02-03', age: 34, severityScore: 22 },
-  { recordNumber: 'TR-1003', facility: 'Lakeside General Hospital', mechanism: 'Burn', arrivalDate: '2026-02-20', age: 8, severityScore: 4 },
+  {
+    recordNumber: 'TR-1001',
+    facility: 'Lakeside General Hospital',
+    mechanism: 'Fall',
+    arrivalDate: '2026-01-12',
+    age: 67,
+    severityScore: 9,
+  },
+  {
+    recordNumber: 'TR-1002',
+    facility: 'Northfield Medical Center',
+    mechanism: 'Motor vehicle collision',
+    arrivalDate: '2026-02-03',
+    age: 34,
+    severityScore: 22,
+  },
+  {
+    recordNumber: 'TR-1003',
+    facility: 'Lakeside General Hospital',
+    mechanism: 'Burn',
+    arrivalDate: '2026-02-20',
+    age: 8,
+    severityScore: 4,
+  },
 ];
 
 /** @type {Map<string, object>} */
@@ -188,7 +209,8 @@ function listCases(url) {
       (item) => item.recordNumber.toLowerCase().includes(query) || item.facility.toLowerCase().includes(query),
     );
   }
-  items.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.recordNumber.localeCompare(b.recordNumber));
+  // The map keeps insertion order, so reversing it lists the newest case first.
+  items.reverse();
   return { items, total: items.length };
 }
 
@@ -232,7 +254,9 @@ async function updateCase(req, res, existing) {
   }
 
   merged.facility = merged.facility.trim();
-  merged.updatedAt = new Date().toISOString();
+  // Always move the timestamp forward, even for two updates in the same millisecond.
+  const earliest = Date.parse(existing.updatedAt) + 1;
+  merged.updatedAt = new Date(Math.max(Date.now(), earliest)).toISOString();
   cases.set(existing.id, merged);
   return sendJson(res, 200, merged);
 }

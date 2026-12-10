@@ -2,7 +2,7 @@ import { buildCase, isoDate } from '../support/case-data';
 import { expect, test } from '../support/fixtures';
 
 test.describe('Registering a case', () => {
-  test('a valid case is saved and appears in the list', async ({ registryPage, casesApi }) => {
+  test('a valid case is saved and appears in the list', { tag: '@smoke' }, async ({ registryPage, casesApi }) => {
     const newCase = buildCase({ facility: 'Northfield Medical Center', mechanism: 'Burn', age: 31, severityScore: 16 });
     casesApi.track(newCase.recordNumber);
 
@@ -44,7 +44,10 @@ test.describe('Registering a case', () => {
   });
 
   for (const severityScore of [0, 76]) {
-    test(`a severity score of ${severityScore} is rejected and nothing is stored`, async ({ registryPage, casesApi }) => {
+    test(`a severity score of ${severityScore} is rejected and nothing is stored`, async ({
+      registryPage,
+      casesApi,
+    }) => {
       const newCase = buildCase({ severityScore });
       casesApi.track(newCase.recordNumber);
 
