@@ -39,7 +39,8 @@ export default defineConfig({
     : {
         command: 'node app/server.js',
         url: `${baseURL}/api/health`,
-        reuseExistingServer: !isCI,
+        // The mutation check edits the app between runs, so it must always start a fresh server.
+        reuseExistingServer: !isCI && !process.env.MUTATION_RUN,
         env: { PORT: String(PORT) },
         timeout: 30_000,
       },

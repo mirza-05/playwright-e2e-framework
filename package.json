@@ -10,16 +10,21 @@
   "scripts": {
     "app": "node app/server.js",
     "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
     "test:api": "playwright test --project=api",
     "test:chromium": "playwright test --project=chromium",
     "test:headed": "playwright test --project=chromium --headed",
     "test:ui-mode": "playwright test --ui",
+    "test:mutation": "node scripts/mutation-check.mjs",
     "report": "playwright show-report",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",
     "@types/node": "^22.0.0",
+    "prettier": "^3.3.0",
     "typescript": "^5.6.0"
   }
 }
